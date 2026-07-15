@@ -1,0 +1,123 @@
+{% extends 'restaurant/base.html' %}
+{% block content %}
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero__eyebrow">{{ t.welcome }}</p>
+    <h1 class="hero__title">{{ t.hero_title_line1 }}<br>{{ t.hero_title_line2 }}</h1>
+    <a href="#menu" class="btn-primary">{{ t.view_menu }} <span class="arrow">&darr;</span></a>
+  </section>
+
+  <!-- MENU -->
+  <section class="menu" id="menu">
+
+    <!-- CATEGORY TICKET RAIL -->
+    <div class="cat-rail" id="catRail">
+      <button class="cat-ticket cat-ticket--active" data-cat="all">{{ t.all_category }}</button>
+      {% for category in categories %}
+        <button class="cat-ticket" data-cat="cat-{{ category.id }}">
+          {{ category.get_name }}
+        </button>
+      {% endfor %}
+    </div>
+
+    <!-- PRODUCT LIST -->
+    <div class="product-list" id="productList">
+      {% for category in categories %}
+        {% for product in category.products.all %}
+          <article class="product-card{% if not product.is_available %} product-card--unavailable{% endif %}" data-cat="cat-{{ category.id }}" data-id="{{ product.id }}" data-name="{{ product.get_name }}">
+            <div class="product-card__image" {% if product.image %}style="background-image:url('{{ product.image.url }}');background-size:cover;"{% endif %}>
+              {% if not product.is_available %}
+                <span class="unavailable-badge">{{ t.unavailable }}</span>
+              {% endif %}
+            </div>
+            <div class="product-card__info">
+              <h3>{{ product.get_name }}</h3>
+              <p>{{ product.get_description }}</p>
+            </div>
+            <div class="product-card__action">
+              <div class="price-block">
+                {% if product.discount_percent %}
+                  <span class="discount-tag">-{{ product.discount_percent }}%</span>
+                  <span class="old-price">{{ product.old_price }}</span>
+                {% endif %}
+                <span class="price">{{ product.price }}</span>
+              </div>
+              {% if product.is_available %}
+                <button class="add-btn" aria-label="{{ t.add_to_cart }}">+</button>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer__block">
+      <h2>{{ t.about_us }}</h2>
+      <p>{{ t.about_us_placeholder }}</p>
+    </div>
+
+    <div class="footer__row">
+      <div class="footer__block">
+        <h2>{{ t.working_hours }}</h2>
+        <p>{{ t.working_hours_value }}</p>
+      </div>
+      <div class="footer__block">
+        <h2>{{ t.address }}</h2>
+        <p>{{ t.address_placeholder }}</p>
+      </div>
+    </div>
+
+    <div class="footer__row">
+      <div class="footer__block">
+        <h2>{{ t.phone }}</h2>
+        <p><a href="tel:+998901234567" class="footer__link">+998 90 123 45 67</a></p>
+      </div>
+      <div class="footer__block">
+        <h2>{{ t.social }}</h2>
+        <p>
+          <a href="#" class="footer__link">Instagram</a> &middot;
+          <a href="#" class="footer__link">Telegram</a>
+        </p>
+      </div>
+    </div>
+
+    <a href="https://eda.yandex.uz/YOUR-RESTAURANT-LINK-HERE" target="_blank" rel="noopener" class="btn-primary footer__delivery-btn">
+      {{ t.delivery_button }}
+    </a>
+  </footer>
+
+  <!-- CART BAR -->
+  <button class="cart-bar" id="cartBar" hidden>
+    <span id="cartCount">0 {{ t.items_word }}</span>
+    <span id="cartTotal">0 {{ t.currency }}</span>
+  </button>
+
+  <!-- CART MODAL -->
+  <div class="cart-modal-overlay" id="cartModalOverlay">
+    <div class="cart-modal">
+      <div class="cart-modal__header">
+        <h2>{{ t.cart_title }}</h2>
+        <button class="cart-modal__close" id="cartModalClose" aria-label="Yopish">&times;</button>
+      </div>
+      <div class="cart-modal__items" id="cartModalItems"></div>
+      <div class="cart-modal__footer">
+        <span>{{ t.final_total }}</span>
+        <span id="cartModalTotal">0 {{ t.currency }}</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.CART_I18N = {
+      itemsWord: "{{ t.items_word }}",
+      currency: "{{ t.currency }}",
+      perUnit: "{{ t.per_unit }}",
+      emptyCart: "{{ t.empty_cart }}"
+    };
+  </script>
+
+{% endblock %}

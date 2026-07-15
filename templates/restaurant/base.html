@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ current_language }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Fastfood nomi{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'restaurant/style.css' %}">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="navbar__brand">
+      <div class="logo-mark">FF</div>
+      <span class="brand-name">Fastfood nomi</span>
+    </div>
+    <div class="navbar__actions">
+      <div class="lang-switch">
+        <a href="{% url 'restaurant:set_language' 'uz' %}" class="lang-switch__btn{% if current_language == 'uz' %} lang-switch__btn--active{% endif %}">UZ</a>
+        <a href="{% url 'restaurant:set_language' 'ru' %}" class="lang-switch__btn{% if current_language == 'ru' %} lang-switch__btn--active{% endif %}">RU</a>
+      </div>
+      <a href="https://eda.yandex.uz/YOUR-RESTAURANT-LINK-HERE" target="_blank" rel="noopener" class="btn-order">
+        {{ t.order_now }}
+      </a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Menyu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAV DRAWER -->
+  <nav class="drawer" id="drawer">
+    <button class="drawer__close" id="drawerClose" aria-label="Yopish">&times;</button>
+    <a href="{% url 'restaurant:home' %}#menu" class="drawer__link drawer__link--active">Menu</a>
+    <a href="https://eda.yandex.uz/YOUR-RESTAURANT-LINK-HERE" target="_blank" rel="noopener" class="drawer__link drawer__link--delivery">
+      {{ t.delivery_service }}
+    </a>
+  </nav>
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+
+  {% block content %}{% endblock %}
+
+  <script src="{% static 'restaurant/script.js' %}"></script>
+</body>
+</html>
