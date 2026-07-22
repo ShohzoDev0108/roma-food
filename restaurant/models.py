@@ -41,10 +41,12 @@ class Product(models.Model):
     )
     image = models.ImageField(upload_to='products/', blank=True, null=True, verbose_name="Rasm")
     is_available = models.BooleanField(default=True, verbose_name="Mavjud")
+    order = models.PositiveIntegerField(default=0, verbose_name="Tartib raqami")
 
     class Meta:
         verbose_name = "Mahsulot"
         verbose_name_plural = "Mahsulotlar"
+        ordering = ['order', 'id']
 
     def __str__(self):
         return f"{self.name} — {self.price} so'm"
@@ -64,6 +66,81 @@ class Product(models.Model):
         if self.old_price and self.old_price > self.price:
             return round((1 - self.price / self.old_price) * 100)
         return None
+
+    @property
+    def has_variants(self):
+        return self.variants.exists()
+
+
+class ProductVariant(models.Model):
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE, related_name='variants', verbose_name="Mahsulot"
+    )
+    label = models.CharField(
+        max_length=50, verbose_name="Nomi",
+        help_text="Masalan: Kichik, O'rta, Katta yoki Dona, Porsiya"
+    )
+    label_ru = models.CharField(max_length=50, blank=True, verbose_name="Nomi (ruscha)")
+    price = models.PositiveIntegerField(verbose_name="Narxi (so'm)")
+    order = models.PositiveIntegerField(default=0, verbose_name="Tartib raqami")
+
+    class Meta:
+        verbose_name = "Mahsulot varianti"
+        verbose_name_plural = "Mahsulot variantlari"
+        ordering = ['order']
+
+    def __str__(self):
+        return f"{self.product.name} — {self.label} ({self.price} so'm)"
+
+    def get_label(self):
+        if get_language() == 'ru' and self.label_ru:
+            return self.label_ru
+        return self.label
+
+
+class RestaurantSettings(models.Model):
+    about_us = models.TextField(verbose_name="Biz haqimizda (o'zbekcha)")
+    about_us_ru = models.TextField(blank=True, verbose_name="Biz haqimizda (ruscha)")
+    working_hours = models.CharField(max_length=100, verbose_name="Ish vaqti (o'zbekcha)")
+    working_hours_ru = models.CharField(max_length=100, blank=True, verbose_name="Ish vaqti (ruscha)")
+    address = models.CharField(max_length=200, verbose_name="Manzil (o'zbekcha)")
+    address_ru = models.CharField(max_length=200, blank=True, verbose_name="Manzil (ruscha)")
+    phone = models.CharField(
+        max_length=30, verbose_name="Telefon raqami",
+        help_text="Masalan: +998901234567"
+    )
+    instagram_url = models.URLField(blank=True, verbose_name="Instagram havolasi")
+    telegram_url = models.URLField(blank=True, verbose_name="Telegram havolasi")
+    yandex_eats_url = models.URLField(blank=True, verbose_name="Yandex Eats havolasi")
+    google_maps_url = models.URLField(
+        blank=True, verbose_name="Google Maps havolasi",
+        help_text=(
+            "Google Maps'da restoran joylashgan nuqtani belgilab, "
+            "'Ulashish' tugmasi orqali havolani shu yerga joylashtiring"
+        )
+    )
+
+    class Meta:
+        verbose_name = "Restoran sozlamalari"
+        verbose_name_plural = "Restoran sozlamalari"
+
+    def __str__(self):
+        return "Restoran sozlamalari"
+
+    def get_about_us(self):
+        if get_language() == 'ru' and self.about_us_ru:
+            return self.about_us_ru
+        return self.about_us
+
+    def get_working_hours(self):
+        if get_language() == 'ru' and self.working_hours_ru:
+            return self.working_hours_ru
+        return self.working_hours
+
+    def get_address(self):
+        if get_language() == 'ru' and self.address_ru:
+            return self.address_ru
+        return self.address
 
 
 class Order(models.Model):

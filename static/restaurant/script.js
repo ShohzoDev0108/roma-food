@@ -1,3 +1,14 @@
+// Navbar scroll shadow
+const navbar = document.querySelector('.navbar');
+
+if (navbar) {
+  const toggleNavbarShadow = () => {
+    navbar.classList.toggle('navbar--scrolled', window.scrollY > 8);
+  };
+  toggleNavbarShadow();
+  window.addEventListener('scroll', toggleNavbarShadow, { passive: true });
+}
+
 // Hamburger drawer
 const hamburgerBtn = document.getElementById('hamburgerBtn');
 const drawer = document.getElementById('drawer');
@@ -18,22 +29,90 @@ hamburgerBtn.addEventListener('click', openDrawer);
 drawerClose.addEventListener('click', closeDrawer);
 drawerOverlay.addEventListener('click', closeDrawer);
 
+document.querySelectorAll('.drawer__link').forEach(link => {
+  link.addEventListener('click', closeDrawer);
+});
+
 // Category filter
 const catButtons = document.querySelectorAll('.cat-ticket');
-const productCards = document.querySelectorAll('.product-card');
+const categorySections = document.querySelectorAll('.category-section');
 
 catButtons.forEach(btn => {
+  // Ba'zi mobil brauzerlarda "click" kechikib keladi va shu orada
+  // tugma :focus/:active holatida "yopishib" ko'rinadi - shuning uchun
+  // touchend'da ham darhol blur() chaqiriladi.
+  btn.addEventListener('touchend', () => btn.blur(), { passive: true });
+
   btn.addEventListener('click', () => {
-    const selected = btn.dataset.cat;
-
-    catButtons.forEach(b => b.classList.remove('cat-ticket--active'));
-    btn.classList.add('cat-ticket--active');
-
-    productCards.forEach(card => {
-      card.hidden = selected !== 'all' && card.dataset.cat !== selected;
-    });
+    btn.blur();
+    const target = document.getElementById(btn.dataset.target);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
 });
+
+// Scroll paytida qaysi bo'limda turganimizni aniqlab, tugmani faollashtirish
+//
+// IntersectionObserver o'rniga getBoundingClientRect asosidagi qo'lda
+// hisoblash ishlatiladi: bu qisqa bo'limlarda (masalan bitta-ikkita
+// mahsulotli "Donerlar"/"Sosiskalar") ham ishonchli ishlaydi, chunki
+// bo'lim balandligi kuzatish zonasidan kichik bo'lsa ham, "eng oxirgi
+// yuqoriga o'tib ketgan bo'lim" mantiqi hech qachon bo'limni sakrab
+// o'tmaydi.
+if (categorySections.length) {
+  const sectionsInOrder = Array.from(categorySections);
+  const desktopQuery = window.matchMedia('(min-width: 900px)');
+  let activeSectionId = null;
+
+  function getTriggerOffset() {
+    // .category-section'ning scroll-margin-top qiymatlariga mos —
+    // sticky navbar + kategoriya rail balandligidan keyingi chiziq
+    return desktopQuery.matches ? 90 : 165;
+  }
+
+  function updateActiveCategory() {
+    const triggerOffset = getTriggerOffset();
+    let current = sectionsInOrder[0];
+
+    for (const section of sectionsInOrder) {
+      if (section.getBoundingClientRect().top <= triggerOffset) {
+        current = section;
+      } else {
+        break;
+      }
+    }
+
+    if (!current || current.id === activeSectionId) return;
+    activeSectionId = current.id;
+
+    let activeButton = null;
+    catButtons.forEach(b => {
+      const isActive = b.dataset.target === current.id;
+      b.classList.toggle('cat-ticket--active', isActive);
+      if (isActive) activeButton = b;
+    });
+
+    // Faol tugma rail ko'rinadigan hududidan tashqarida qolsa,
+    // uni gorizontal ravishda silliq scroll qilib ko'rsatish
+    // (desktopdagi vertikal sidebar uchun bu deyarli hech narsani o'zgartirmaydi)
+    if (activeButton) {
+      activeButton.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }
+
+  updateActiveCategory();
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      updateActiveCategory();
+      ticking = false;
+    });
+  }, { passive: true });
+}
 
 // Cart logic
 const cartBar = document.getElementById('cartBar');
@@ -146,6 +225,41 @@ addButtons.forEach(btn => {
   });
 });
 
+// Variant (hajm) tugmalari
+const variantChips = document.querySelectorAll('.variant-chip');
+
+variantChips.forEach(chip => {
+  const addVariantToCart = () => {
+    const id = chip.dataset.variantId;
+    const name = chip.dataset.variantName;
+    const price = parseInt(chip.dataset.variantPrice, 10);
+
+    if (cart[id]) {
+      cart[id].qty += 1;
+    } else {
+      cart[id] = { name, price, qty: 1 };
+    }
+
+    renderCartBar();
+  };
+
+  chip.addEventListener('click', addVariantToCart);
+  chip.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      addVariantToCart();
+    }
+  });
+
+  const addBtn = chip.querySelector('.variant-chip__add');
+  if (addBtn) {
+    addBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      addVariantToCart();
+    });
+  }
+});
+
 cartBar.addEventListener('click', () => {
   renderCartModal();
   cartModalOverlay.classList.add('open');
@@ -160,3 +274,18 @@ cartModalOverlay.addEventListener('click', (e) => {
     cartModalOverlay.classList.remove('open');
   }
 });
+
+// Splash screen (kirish animatsiyasi)
+const splash = document.getElementById('splashScreen');
+
+if (splash) {
+  if (sessionStorage.getItem('splashShown')) {
+    splash.remove();
+  } else {
+    sessionStorage.setItem('splashShown', 'true');
+    setTimeout(() => {
+      splash.classList.add('splash--hide');
+      setTimeout(() => splash.remove(), 700);
+    }, 2400);
+  }
+}

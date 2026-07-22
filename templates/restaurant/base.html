@@ -4,45 +4,75 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}Fastfood nomi{% endblock %}</title>
+<title>{% block title %}ROMA FOOD{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'restaurant/style.css' %}">
+<link rel="stylesheet" href="{% static 'restaurant/style.css' %}?v=14">
 </head>
 <body>
+
+  <!-- SPLASH SCREEN -->
+  <div class="splash" id="splashScreen">
+    <img src="{% static 'restaurant/images/logo-1.jpg' %}" alt="Roma Food" class="splash__logo">
+    <p class="splash__text">{{ t.welcome }}</p>
+  </div>
 
   <!-- NAVBAR -->
   <header class="navbar">
     <div class="navbar__brand">
-      <div class="logo-mark">FF</div>
-      <span class="brand-name">Fastfood nomi</span>
+      <img src="{% static 'restaurant/images/logo-1.jpg' %}" alt="Roma Food" class="logo-mark">
+      <span class="brand-name">ROMA FOOD</span>
     </div>
+
     <div class="navbar__actions">
+      <div class="navbar__actions-group">
+        <nav class="navbar__links">
+          <a href="{% url 'restaurant:home' %}#menu" class="navbar__link">{{ t.menu_nav }}</a>
+          <a href="{% url 'restaurant:home' %}#contact" class="navbar__link">{{ t.contact_nav }}</a>
+        </nav>
+        <a href="{{ settings.yandex_eats_url|default:'#' }}" target="_blank" rel="noopener" class="btn-order">
+          {{ t.order_now }}
+          <svg class="icon-external" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
       <div class="lang-switch">
         <a href="{% url 'restaurant:set_language' 'uz' %}" class="lang-switch__btn{% if current_language == 'uz' %} lang-switch__btn--active{% endif %}">UZ</a>
         <a href="{% url 'restaurant:set_language' 'ru' %}" class="lang-switch__btn{% if current_language == 'ru' %} lang-switch__btn--active{% endif %}">RU</a>
       </div>
-      <a href="https://eda.yandex.uz/YOUR-RESTAURANT-LINK-HERE" target="_blank" rel="noopener" class="btn-order">
-        {{ t.order_now }}
-      </a>
       <button class="hamburger" id="hamburgerBtn" aria-label="Menyu">
         <span></span><span></span><span></span>
       </button>
     </div>
   </header>
 
-  <!-- NAV DRAWER -->
+  <!-- NAV DRAWER (mobil uchun) -->
   <nav class="drawer" id="drawer">
     <button class="drawer__close" id="drawerClose" aria-label="Yopish">&times;</button>
-    <a href="{% url 'restaurant:home' %}#menu" class="drawer__link drawer__link--active">Menu</a>
-    <a href="https://eda.yandex.uz/YOUR-RESTAURANT-LINK-HERE" target="_blank" rel="noopener" class="drawer__link drawer__link--delivery">
-      {{ t.delivery_service }}
-    </a>
+
+    <div class="drawer__brand">
+      <img src="{% static 'restaurant/images/logo-1.jpg' %}" alt="Roma Food" class="drawer__brand-logo">
+      <span class="drawer__brand-name">ROMA <span class="brand-food">FOOD</span></span>
+    </div>
+
+    <div class="drawer__links">
+      <a href="{% url 'restaurant:home' %}#menu" class="drawer__link drawer__link--primary">
+        <svg class="drawer__link-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        {{ t.menu_nav }}
+      </a>
+      <a href="{% url 'restaurant:home' %}#contact" class="drawer__link drawer__link--secondary">
+        <svg class="drawer__link-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        {{ t.contact_nav }}
+      </a>
+      <a href="{{ settings.yandex_eats_url|default:'#' }}" target="_blank" rel="noopener" class="drawer__link drawer__link--delivery">
+        {{ t.delivery_short }}
+        <svg class="icon-external" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
   </nav>
   <div class="drawer-overlay" id="drawerOverlay"></div>
 
   {% block content %}{% endblock %}
 
-  <script src="{% static 'restaurant/script.js' %}"></script>
+  <script src="{% static 'restaurant/script.js' %}?v=14"></script>
 </body>
 </html>
